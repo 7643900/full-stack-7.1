@@ -1,0 +1,62 @@
+const express = require("express");
+const cors = require("cors");
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+
+app.get("/api/message", (req, res) => {
+  res.json({ message: "Hello from Express Backend!" });
+});
+
+app.post("/api/data", (req, res) => {
+  res.json({ status: "Success", received: req.body });
+});
+
+app.listen(5000, () => console.log("✅ Backend running on http://localhost:5000"));
+
+
+
+// ====================== FRONTEND (React) ======================
+/*
+Create react app:
+npx create-react-app frontend
+cd frontend
+npm install axios
+Replace src/App.js with below code
+Run:
+npm start
+*/
+
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+
+function App() {
+  const [getMsg, setGetMsg] = useState("");
+  const [postRes, setPostRes] = useState("");
+
+  useEffect(() => {
+    axios.get("http://localhost:5000/api/message")
+      .then(res => setGetMsg(res.data.message))
+      .catch(err => console.log(err));
+  }, []);
+
+  const sendData = () => {
+    axios.post("http://localhost:5000/api/data", { name: "Ankit", age: 21 })
+      .then(res => setPostRes(JSON.stringify(res.data)))
+      .catch(err => console.log(err));
+  };
+
+  return (
+    <div style={{ padding: 20 }}>
+      <h2>React + Express + Axios</h2>
+
+      <p><b>GET Response:</b> {getMsg}</p>
+
+      <button onClick={sendData}>Send POST</button>
+      <p><b>POST Response:</b> {postRes}</p>
+    </div>
+  );
+}
+
+export default App;
